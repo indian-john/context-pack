@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Context Pack — Options</title>
+  <link rel="stylesheet" href="../common/ui.css" />
+  <style>body { max-width: 560px; margin: 0 auto; }</style>
+</head>
+<body>
+  <header>
+    <h1>Context Pack — Options</h1>
+    <span class="version" id="version"></span>
+  </header>
+  <main>
+    <fieldset>
+      <legend>Redaction defaults</legend>
+      <label for="redaction-level">Applied at packaging time, before anything leaves this device</label>
+      <select id="redaction-level">
+        <option value="none">none — keep everything (not recommended)</option>
+        <option value="standard" selected>standard — strip secrets and obvious PII</option>
+        <option value="strict">strict — aggressive redaction, smallest safe pack</option>
+      </select>
+      <p class="note" id="redaction-status"></p>
+    </fieldset>
+
+    <fieldset>
+      <legend>Signing keypair (ed25519)</legend>
+      <p class="note">
+        Local-first: the keypair is generated in this browser and stored only in
+        <code>chrome.storage.local</code> on this device. It never leaves the
+        machine. Signing packs arrives with T1.4 (#13); the fingerprint matches
+        the pack's <code>owner.key_fingerprint</code> field.
+      </p>
+      <div class="row">
+        <button id="generate-key">Generate keypair</button>
+        <button id="remove-key" class="secondary" disabled>Remove key</button>
+      </div>
+      <p class="note" id="key-status">No keypair yet.</p>
+      <p class="note mono" id="key-fingerprint"></p>
+    </fieldset>
+
+    <p class="note">
+      Read-only skeleton (T1.1, #10): no capture, no network calls.
+      Site adapters: #11 · capture: #12 · signed export: #13.
+    </p>
+  </main>
+  <script src="../common/sites.js"></script>
+  <script type="module" src="options.js"></script>
+</body>
+</html>
