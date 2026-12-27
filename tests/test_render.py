@@ -1,0 +1,70 @@
+"""Renderer behavior tests — Tier-0 block + graceful degradation (issues #5/#6)."""
+import subprocess
+import sys
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parents[1]
+RENDERER = ROOT / "templates" / "render_handoff.py"
+GLM = ROOT / "examples" / "glm-pricing-session" / "pack.json"
+MINIMAL = ROOT / "examples" / "minimal-handoff" / "pack.json"
+
+
+def render(pack_path: Path, *extra):
+    return subprocess.run(
+        [sys.executable, str(RENDERER), str(pack_path), *extra],
+        capture_output=True,
+        text=True,
+    )
+
+
+def test_full_pack_renders_all_sections():
+    result = render(GLM)
+    assert result.returncode == 0, result.stderr
+    out = result.stdout
+    assert "PORTABLE SESSION CONTEXT" in out
+    assert "END OF CONTEXT PACK" in out
+    # section 1: working state
+    assert "pricing_page_v2.html skeleton" in out
+    assert "[in_progress]" in out
+    assert "OPEN QUESTION" in out
+    # section 2: decisions carry evidence-backed memory records
+    assert "DECISION: Pricing page uses a three-column desktop layout" in out
+    # section 3: artifacts
+    assert "pricing_page_v2.html" in out
+    # section 5: transcript events
+    assert "[USER] We need to redesign the pricing page" in out
+    assert "[ASSISTANT] A three-column layout" in out
+    # section 6: raw thinking included
+    assert "Thinking before reply e3" in out
+    assert "not available" not in out
+    # acceptance ritual
+    assert "restate the current step" in out
+
+
+def test_full_pack_respects_max_events():
+    result = render(GLM, "--max-events", "2")
+    assert result.returncode == 0, result.stderr
+    out = result.stdout
+    assert "earlier events omitted" in out
+    assert "We need to redesign the pricing page" not in out  # first message cut
+
+
+def test_distillate_only_pack_renders_graceful_notes():
+    result = render(MINIMAL)
+    assert result.returncode == 0, result.stderr
+    out = result.stdout
+    assert "PORTABLE SESSION CONTEXT" in out
+    # working state still present
+    assert "Tokyo → Kyoto → Osaka itinerary drafted" in out
+    # graceful transcript note (from section notes)
+    assert "transcript not included" in out
+    # graceful reasoning note
+    assert "reasoning trace: not available" in out
+    # never invents reasoning
+    assert "Thinking before reply" not in out
+
+
+def test_no_reasoning_flag_omits_trace():
+    result = render(GLM, "--no-reasoning")
+    assert result.returncode == 0, result.stderr
+    assert "Thinking before reply" not in result.stdout
