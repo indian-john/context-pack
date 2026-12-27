@@ -1,0 +1,12 @@
+{
+  "name": "context-pack-extension",
+  "private": true,
+  "version": "0.2.0",
+  "description": "Dev-only test tooling for the Context Pack extension. The extension itself has no dependencies and no build step; jsdom is used only to run adapter DOM-fixture tests in Node.",
+  "scripts": {
+    "test": "node --test tests/"
+  },
+  "devDependencies": {
+    "jsdom": "26.1.0"
+  }
+}
