@@ -104,7 +104,7 @@ schema/      Context Pack v0.1 JSON Schema + field docs
 examples/    Generated example packs (validator-checked by CI)
 scripts/     cp_common (canonical JSON + hashing) · build_examples · validate_pack
 templates/   Manual handoff template · Phase 0 prompt library · Tier-0 renderer
-extension/   Chrome/Edge MV3 skeleton — read-only, zero network, loads on all 4 sites
+extension/   Chrome/Edge MV3 extension — read-only adapters for all 4 sites, zero network
 tests/       pytest suite (validator + renderer + extension posture)
 docs/        Architecture overview · branching convention · Phase 0 validation protocol
 .github/     CI workflow
@@ -128,13 +128,13 @@ python scripts/build_examples.py
 pytest tests/ -q
 ```
 
-### Load the extension skeleton (T1.1)
+### Load the extension (T1.1/T1.2)
 
 No build step: in Chrome (`chrome://extensions`) or Edge (`edge://extensions`),
 enable **Developer mode** → **Load unpacked** → select `extension/`. The popup
-detects the four target sites; capture buttons stay disabled until adapters
-(#11) land. Permission posture and smoke checklist:
-[extension/README.md](extension/README.md).
+detects the four target sites and previews adapter extraction; export buttons
+stay disabled until capture (#12) and signed export (#13) land. Permission
+posture and verification checklists: [extension/README.md](extension/README.md).
 
 ## Workflow
 
