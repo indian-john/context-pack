@@ -16,10 +16,66 @@ the last one left off.
 > it, hand it to the next model, and the next model continues right where the last one
 > left off.
 
-## Status
+## Status — live task board
 
-Phase 0 (spec + manual validation) in progress. The full task list, milestones and
-risk register live in [plan.md](plan.md).
+Phase 0 (spec + manual validation) is in flight. The board below mirrors the full task
+list in [plan.md](plan.md) and is updated as work lands on `dev`; milestones and the
+risk register stay in the plan.
+
+Legend: **[x]** merged to `dev` · **🔄** in progress / next up · **[ ]** open. Every
+item links its tracking issue — to contribute, pick an open one, claim it in a
+comment, and follow [docs/BRANCHING.md](docs/BRANCHING.md).
+
+### Infrastructure
+
+- [x] **INFRA-1** Repository scaffolding + industrial branching convention (#3)
+- [x] **INFRA-2** CI pipeline: schema validation, tests, example-regeneration check on every PR (#9)
+
+### Phase 0 — Spec + Manual Validation (Weeks 1–2) · epic #1
+
+- [x] **T0.1** Context Pack v0.1 JSON schema — six layers: `transcript` · `reasoning_trace` · `memory` · `working_state` · `artifacts` · `policies` (#4)
+- [x] **T0.2** Graceful trace states — `capture: unavailable | trace-summary` in schema + renderer (#5)
+- [x] **T0.3** Manual handoff template + Phase 0 prompt library + Tier-0 renderer (#6)
+- [ ] **T0.4** Manual validation: cross-vendor paste round-trip (GLM/ChatGPT → Claude/Gemini) — 🔄 **in progress** (#7): protocol & scorecard ready in [docs/PHASE0-VALIDATION.md](docs/PHASE0-VALIDATION.md), awaiting the round-trip run with real chat accounts
+- [ ] **T0.5** Exit gate M0: target model continues without re-explanation — 🔄 **in progress** (#8), records once #7's round-trip is run
+
+> Layer names are as shipped in schema v0.1 — plan.md's earlier `distilled_memory` and
+> `artifact_index` shipped as `memory` and `artifacts`.
+
+### Phase 1 — Capture: Browser Extension (Months 1–3) · epic #2
+
+- [ ] **T1.1** Chrome/Edge extension skeleton (Manifest V3, read-only, loads on all 4 sites) — 🔄 **next up** (#10)
+- [ ] **T1.2** Per-site adapters, versioned against UI churn: GLM chat, ChatGPT, Gemini, Claude (#11)
+- [ ] **T1.3** Capture the user's own messages + visible thinking/reasoning blocks (#12)
+- [ ] **T1.4** Emit signed `.pack` (JSON) + human-readable Markdown fallback (#13)
+- [ ] **T1.5** Adapter regression suite against DOM changes (#14)
+
+### Phase 2 — Import: Paste-Pack Flow (Months 2–4, parallel) · epic #15
+
+- [ ] **T2.1** Render pack as a compact structured prompt block injected into the target chat
+- [ ] **T2.2** Per-model prompt templates tuned to each target's context handling
+- [ ] **T2.3** Measure continuation success rate + token overhead
+- [ ] **T2.4** 4×4 round-trip test matrix (each capture source → each import target)
+
+### Phase 3 — Distillation + Local Memory (Months 4–6) · epic #16
+
+- [ ] **T3.1** Compress long sessions + reasoning traces into distilled memory
+- [ ] **T3.2** Auto-extract working state (decisions, open questions, artifacts)
+- [ ] **T3.3** Local-first encrypted storage — "Memory Hub lite" on device, optional browser sync
+
+### Phase 4 — Memory Hub Launch (Month 6+) · epic #17
+
+- [ ] **T4.1** Hosted vault: cross-device sync, share links, multi-model switching
+- [ ] **T4.2** Freemium — free manual export; paid auto-sync + encryption
+- [ ] **T4.3** Security pipeline: redaction → signing → verification → ABAC + audit
+
+### Phase 5 — Standardization (Month 12+) · epic #18
+
+- [ ] **T5.1** Open-source the Context Pack spec
+- [ ] **T5.2** Align with A2A / MCP community
+- [ ] **T5.3** Push vendors toward native "export thinking" support
+
+### Milestones
 
 | # | Milestone | Target | Exit criteria |
 |---|-----------|--------|---------------|
@@ -49,7 +105,7 @@ examples/    Generated example packs (validator-checked by CI)
 scripts/     cp_common (canonical JSON + hashing) · build_examples · validate_pack
 templates/   Manual handoff template · Phase 0 prompt library · Tier-0 renderer
 tests/       pytest suite (validator + renderer behavior)
-docs/        Architecture overview · branching convention
+docs/        Architecture overview · branching convention · Phase 0 validation protocol
 .github/     CI workflow
 ```
 
