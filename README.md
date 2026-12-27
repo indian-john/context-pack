@@ -45,7 +45,7 @@ comment, and follow [docs/BRANCHING.md](docs/BRANCHING.md).
 ### Phase 1 — Capture: Browser Extension (Months 1–3) · epic #2
 
 - [ ] **T1.1** Chrome/Edge extension skeleton (Manifest V3, read-only, loads on all 4 sites) — 🔄 **in progress** (#10): MV3 skeleton in [extension/](extension/README.md) — zero-network read-only posture, popup/options stubs, adapter registry ready for #11
-- [ ] **T1.2** Per-site adapters, versioned against UI churn: GLM chat, ChatGPT, Gemini, Claude (#11)
+- [ ] **T1.2** Per-site adapters, versioned against UI churn: GLM chat, ChatGPT, Gemini, Claude — 🔄 **in progress** (#11): 4 versioned adapters + normalized event stream, GLM virtual-list enumeration, exporter version pins; live-UI verification checklist in [extension/README.md](extension/README.md)
 - [ ] **T1.3** Capture the user's own messages + visible thinking/reasoning blocks (#12)
 - [ ] **T1.4** Emit signed `.pack` (JSON) + human-readable Markdown fallback (#13)
 - [ ] **T1.5** Adapter regression suite against DOM changes (#14)
