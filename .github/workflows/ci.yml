@@ -51,8 +51,8 @@ jobs:
         with:
           node-version: "22"
 
-      - name: Install dev dependencies (jsdom, test-only)
-        run: npm ci --no-audit --no-fund
+      - name: Install dev dependencies (jsdom, test-only; exact-pinned)
+        run: npm install --no-audit --no-fund
 
       - name: Run adapter / normalizer / posture tests
         run: node --test tests/
