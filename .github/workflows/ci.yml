@@ -55,4 +55,4 @@ jobs:
         run: npm install --no-audit --no-fund
 
       - name: Run adapter / normalizer / posture tests
-        run: node --test tests/
+        run: node --test tests/*.test.mjs
