@@ -1,0 +1,90 @@
+{
+  "$schema": "https://contextpack.dev/schema/v0.1.json",
+  "history": {
+    "derived_from": [],
+    "lineage": "original"
+  },
+  "pack_id": "pk_1d4a77c2",
+  "pack_version": "1.0",
+  "redaction": {
+    "level": "none"
+  },
+  "sections": {
+    "artifacts": {
+      "included": false
+    },
+    "memory": {
+      "included": true,
+      "media": "pack.json",
+      "records": [
+        {
+          "confidence": 0.95,
+          "id": "m_1",
+          "kind": "fact",
+          "text": "Trip plan: 7 days in December — Tokyo (3 days), Kyoto (2), Osaka (2)"
+        },
+        {
+          "confidence": 0.8,
+          "id": "m_2",
+          "kind": "constraint",
+          "text": "Traveler prefers trains between cities"
+        }
+      ],
+      "sha256": "81e4f1efe109844aa6606b43ceb5f5636a6018acb1c02ee62c56970863888873"
+    },
+    "policies": {
+      "included": true,
+      "media": "pack.json",
+      "rules": [
+        {
+          "id": "pol_1",
+          "kind": "tone",
+          "text": "Concise itinerary suggestions with transit times."
+        }
+      ],
+      "sha256": "369abe32600e2f061d73bcf15ab6481d0cce8b54600f606e965542eaa66b3e2c"
+    },
+    "reasoning_trace": {
+      "capture": "unavailable",
+      "included": false,
+      "notes": "Source UI did not expose the assistant's thinking and no trace summary was produced."
+    },
+    "transcript": {
+      "included": false,
+      "notes": "Not captured — pack assembled manually from the session summary."
+    },
+    "working_state": {
+      "current_step": "Tokyo → Kyoto → Osaka itinerary drafted; dates not yet locked",
+      "included": true,
+      "media": "pack.json",
+      "open_questions": [
+        "Is a JR Pass worth it for this route, or individual Nozomi tickets?"
+      ],
+      "sha256": "cadb28444186d33a161b10b7c79f2aa53eb7b8f13255f7dc045a86e8edbeacdc",
+      "tasks": [
+        {
+          "id": "t_1",
+          "next_action": "Lock the calendar dates",
+          "status": "in_progress",
+          "title": "Fix dates around New Year crowds (avoid Dec 29–Jan 3 peak)"
+        },
+        {
+          "id": "t_2",
+          "next_action": "Check SmartEX availability",
+          "status": "open",
+          "title": "Book Nozomi seats once dates are fixed"
+        }
+      ]
+    }
+  },
+  "session": {
+    "ended_at": "2026-12-21T09:14:55Z",
+    "exporter": "manual-copy/0.1",
+    "id": "sess_2b90e1",
+    "model": "gpt-4o",
+    "started_at": "2026-12-21T09:00:00Z"
+  },
+  "share": {
+    "scope": "none"
+  }
+}
