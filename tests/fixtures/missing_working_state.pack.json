@@ -1,0 +1,28 @@
+{
+  "$schema": "https://contextpack.dev/schema/v0.1.json",
+  "pack_version": "1.0",
+  "pack_id": "pk_ffffff01",
+  "session": {
+    "id": "sess_0001",
+    "model": "glm-4.6",
+    "exporter": "manual-copy/0.1"
+  },
+  "sections": {
+    "transcript": {
+      "included": false
+    },
+    "reasoning_trace": {
+      "included": false,
+      "capture": "unavailable"
+    },
+    "memory": {
+      "included": false
+    },
+    "artifacts": {
+      "included": false
+    },
+    "policies": {
+      "included": false
+    }
+  }
+}

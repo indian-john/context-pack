@@ -1,0 +1,280 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://contextpack.dev/schema/v0.1.json",
+  "title": "Context Pack v0.1 — pack.json manifest",
+  "description": "Portable session context for web chat assistants (GLM chat, ChatGPT, Gemini, Claude). A pack is a two-file bundle: pack.json (this manifest + the compact core sections) and an optional events.ndjson raw archive (transcript + reasoning trace, one JSON object per event). Field names follow whitepaper Appendix A. Unknown top-level fields and unknown sections MUST be preserved verbatim and ignored by readers (forward-compatibility rule).",
+  "type": "object",
+  "required": ["$schema", "pack_version", "pack_id", "session", "sections"],
+  "properties": {
+    "$schema": {
+      "const": "https://contextpack.dev/schema/v0.1.json",
+      "description": "Schema dialect identifier; pinned per major schema version."
+    },
+    "pack_version": {
+      "type": "string",
+      "pattern": "^[0-9]+\\.[0-9]+$",
+      "description": "Envelope version, semver. Additive changes bump minor; breaking changes bump major; exporters keep writing the previous major for at least two release cycles.",
+      "examples": ["1.0", "0.9"]
+    },
+    "pack_id": {
+      "type": "string",
+      "pattern": "^pk_[0-9a-f]{8,32}$",
+      "description": "Pack identity, opaque hex suffix."
+    },
+    "session": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "model", "exporter"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^sess_[0-9a-f]{4,32}$" },
+        "model": { "type": "string", "examples": ["glm-4.6", "gpt-4o", "claude-opus-4-5"] },
+        "exporter": {
+          "type": "string",
+          "pattern": "^[a-z0-9][a-z0-9._-]*/[0-9][0-9A-Za-z.+-]*$",
+          "description": "Tool that produced the pack, e.g. manual-copy/0.1 or contextpack-extension/0.1.0 (adapter version embedded).",
+          "examples": ["manual-copy/0.1", "contextpack-extension/0.1.0"]
+        },
+        "started_at": { "type": "string", "format": "date-time" },
+        "ended_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "owner": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "id": { "type": "string" },
+        "key_fingerprint": { "type": "string", "pattern": "^sha256:[0-9a-f]{8,64}$" }
+      }
+    },
+    "share": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "scope": { "enum": ["none", "link", "team", "public"] },
+        "expires_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "redaction": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "level": { "enum": ["none", "standard", "strict"] },
+        "removed": { "type": "array", "items": { "type": "string" }, "description": "Redacted categories, e.g. ['email', 'api_key']." },
+        "report": { "type": "string", "description": "JSON pointer to a redaction report section." }
+      }
+    },
+    "sections": {
+      "type": "object",
+      "required": ["transcript", "reasoning_trace", "memory", "working_state", "artifacts", "policies"],
+      "description": "The six asset layers. Unknown sections are preserved verbatim and ignored by readers.",
+      "properties": {
+        "transcript": {
+          "type": "object",
+          "required": ["included"],
+          "properties": {
+            "included": { "type": "boolean", "description": "false = distillate-only pack." },
+            "media": { "const": "events.ndjson" },
+            "events": { "type": "integer", "minimum": 0, "description": "Number of transcript events in the archive." },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 over canonical-JSON NDJSON of this section's events." },
+            "tokens_est": { "type": "integer", "minimum": 0 }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["included"], "properties": { "included": { "const": true } } },
+              "then": { "required": ["media", "sha256"] }
+            }
+          ]
+        },
+        "reasoning_trace": {
+          "type": "object",
+          "required": ["included"],
+          "description": "Layer 2 — the model's working thoughts. `form: summary` is the model's own retrospective reconstruction, an acceptable and often superior substitute for raw traces.",
+          "properties": {
+            "included": { "type": "boolean" },
+            "form": { "enum": ["raw", "summary"] },
+            "media": { "const": "events.ndjson" },
+            "capture": { "enum": ["dom-panel", "api", "trace-summary", "unavailable"] },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "tokens_est": { "type": "integer", "minimum": 0 },
+            "notes": { "type": "string", "description": "Why the trace is absent (e.g. source UI did not expose thinking) — the graceful `trace: unavailable` state." }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["included"], "properties": { "included": { "const": true } } },
+              "then": { "required": ["form", "media", "capture", "sha256"] }
+            }
+          ]
+        },
+        "memory": {
+          "type": "object",
+          "required": ["included"],
+          "properties": {
+            "included": { "type": "boolean" },
+            "media": { "const": "pack.json" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$", "description": "SHA-256 over canonical JSON of this section's content (envelope keys removed)." },
+            "records": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "kind", "text"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^m_[0-9]+$" },
+                  "kind": { "enum": ["decision", "fact", "preference", "constraint", "episode"] },
+                  "text": { "type": "string", "minLength": 1 },
+                  "confidence": { "type": "number", "minimum": 0, "maximum": 1 },
+                  "evidence": { "type": "array", "items": { "type": "string" }, "description": "Pointers into the raw archive, e.g. ['events.ndjson#e3'] — provenance by default." }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["included"], "properties": { "included": { "const": true } } },
+              "then": { "required": ["media", "sha256", "records"] }
+            }
+          ]
+        },
+        "working_state": {
+          "type": "object",
+          "required": ["included"],
+          "description": "Layer 4 — the resume pointer. Tiny, highest-leverage for continuity.",
+          "properties": {
+            "included": { "type": "boolean" },
+            "media": { "const": "pack.json" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "tasks": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "title", "status"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^t_[0-9]+$" },
+                  "title": { "type": "string", "minLength": 1 },
+                  "status": { "enum": ["open", "in_progress", "blocked", "done"] },
+                  "next_action": { "type": "string" }
+                }
+              }
+            },
+            "open_questions": { "type": "array", "items": { "type": "string", "minLength": 1 } },
+            "current_step": { "type": "string", "minLength": 1 }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["included"], "properties": { "included": { "const": true } } },
+              "then": { "required": ["media", "sha256", "tasks", "current_step"] }
+            }
+          ]
+        },
+        "artifacts": {
+          "type": "object",
+          "required": ["included"],
+          "description": "Layer 5 — references only; artifacts stay where they live.",
+          "properties": {
+            "included": { "type": "boolean" },
+            "media": { "const": "pack.json" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "entries": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["path", "kind"],
+                "properties": {
+                  "path": { "type": "string", "minLength": 1 },
+                  "kind": { "enum": ["file", "repo", "link"] },
+                  "content_sha256": { "type": "string", "pattern": "^[0-9a-f]{8,64}$" },
+                  "role": { "enum": ["produced", "consulted"] }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["included"], "properties": { "included": { "const": true } } },
+              "then": { "required": ["media", "sha256", "entries"] }
+            }
+          ]
+        },
+        "policies": {
+          "type": "object",
+          "required": ["included"],
+          "description": "Layer 6 — rules the next agent must honor. Travels with the data; the AGENTS.md layer of a pack.",
+          "properties": {
+            "included": { "type": "boolean" },
+            "media": { "const": "pack.json" },
+            "sha256": { "type": "string", "pattern": "^[0-9a-f]{64}$" },
+            "rules": {
+              "type": "array",
+              "items": {
+                "type": "object",
+                "additionalProperties": false,
+                "required": ["id", "kind", "text"],
+                "properties": {
+                  "id": { "type": "string", "pattern": "^pol_[0-9]+$" },
+                  "kind": { "enum": ["persona", "tone", "tool-access", "safety", "formatting", "retention", "other"] },
+                  "text": { "type": "string", "minLength": 1 }
+                }
+              }
+            }
+          },
+          "allOf": [
+            {
+              "if": { "required": ["included"], "properties": { "included": { "const": true } } },
+              "then": { "required": ["media", "sha256", "rules"] }
+            }
+          ]
+        }
+      },
+      "additionalProperties": true
+    },
+    "history": {
+      "type": "object",
+      "additionalProperties": false,
+      "properties": {
+        "derived_from": { "type": "array", "items": { "type": "string", "pattern": "^pk_[0-9a-f]{8,32}$" } },
+        "lineage": { "enum": ["original", "branch", "merge"] }
+      }
+    },
+    "signature": {
+      "type": "string",
+      "pattern": "^ed25519:[A-Za-z0-9+/=]+$",
+      "description": "Optional in v0.1 (manual packs are unsigned); mandatory for extension exports (T1.4)."
+    }
+  },
+  "definitions": {
+    "event": {
+      "oneOf": [
+        { "$ref": "#/definitions/transcript_event" },
+        { "$ref": "#/definitions/reasoning_event" }
+      ],
+      "description": "One line of events.ndjson."
+    },
+    "transcript_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "at", "text"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^e[0-9]+$" },
+        "type": { "enum": ["user_message", "assistant_message", "system_message", "tool_call", "tool_result"] },
+        "at": { "type": "string", "format": "date-time" },
+        "text": { "type": "string" },
+        "model": { "type": "string", "description": "For assistant_message events." },
+        "ref": { "type": "string", "pattern": "^e[0-9]+$", "description": "Optional reply-target event id." }
+      }
+    },
+    "reasoning_event": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "type", "at", "text", "ref"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^e[0-9]+$" },
+        "type": { "enum": ["thinking", "thinking_summary"] },
+        "at": { "type": "string", "format": "date-time" },
+        "text": { "type": "string" },
+        "ref": { "type": "string", "pattern": "^e[0-9]+$", "description": "The assistant_message event this thinking preceded." }
+      }
+    }
+  }
+}
