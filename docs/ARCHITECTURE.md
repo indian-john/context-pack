@@ -87,7 +87,7 @@ schema/      Context Pack v0.1 JSON Schema + field docs
 examples/    Generated example packs (validator-checked by CI)
 scripts/     cp_common (canonical JSON/hashing) · build_examples · validate_pack
 templates/   Manual handoff template · Phase 0 prompt library · Tier-0 renderer
-extension/   Chrome/Edge MV3 skeleton — read-only, zero network, 4-site load (Phase 1)
+extension/   Chrome/Edge MV3 extension — read-only site adapters, zero network (Phase 1)
 tests/       pytest suite (validator + renderer + extension posture)
 docs/        this file + branching convention
 .github/     CI workflow
