@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Context Pack</title>
+  <link rel="stylesheet" href="../common/ui.css" />
+  <style>body { width: 320px; }</style>
+</head>
+<body>
+  <header>
+    <h1>Context Pack</h1>
+    <span class="version" id="version"></span>
+  </header>
+  <main>
+    <div class="status" id="status">Checking this tab…</div>
+    <div class="actions">
+      <button id="export-session" disabled
+              title="Enabled when site adapters land (#11, T1.2)">Export session</button>
+      <button id="inject-handoff" disabled
+              title="Enabled with the paste-pack import flow (#15, Phase 2)">Inject handoff</button>
+    </div>
+    <p class="note">
+      Skeleton (T1.1): read-only, zero network. Capture adapters land in #11;
+      buttons stay disabled until then.
+      <a href="#" id="open-options">Options</a>
+    </p>
+  </main>
+  <script src="../common/sites.js"></script>
+  <script type="module" src="popup.js"></script>
+</body>
+</html>
