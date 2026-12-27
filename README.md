@@ -1,5 +1,7 @@
 # Context Pack
 
+[![CI](https://github.com/indian-john/context-pack/actions/workflows/ci.yml/badge.svg?branch=dev)](https://github.com/indian-john/context-pack/actions/workflows/ci.yml)
+
 **Portable session context for web chat assistants — GLM chat, ChatGPT, Gemini, Claude.**
 
 Web chat assistants are walled gardens: switch from one to another and you lose
@@ -11,8 +13,8 @@ the last one left off.
 
 > Core thesis: **nobody exports the thinking process.** For web chat users, the
 > reasoning trace is the most portable, most neglected asset — capture it, package
-> it, hand it to the next model, and the next model continues right where the last
-> one left off.
+> it, hand it to the next model, and the next model continues right where the last one
+> left off.
 
 ## Status
 
