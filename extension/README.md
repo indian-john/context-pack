@@ -79,7 +79,7 @@ browser** and is part of accepting #11:
 ```
 extension/
   manifest.json                  MV3 manifest — the whole permission surface
-  package.json / package-lock.json  dev-only test tooling (jsdom); not shipped code
+  package.json                   dev-only test tooling (jsdom, exact-pinned); not shipped code
   src/
     common/sites.js              single site table (shared by bridge, popup, options)
     common/exporter.js           session.exporter version pin (tool + adapter version)
@@ -98,9 +98,11 @@ extension/
 
 The extension itself has **no build step and no runtime dependencies**: plain
 ES2022 + Web APIs, loads unpacked as-is. `package.json` exists only for the
-dev-time jsdom test harness (`npm ci && npm test` in `extension/`; CI runs it on
-Node 22). Toolbar icons are intentionally omitted (Chrome/Edge show the default
-glyph); branding lands with the capture MVP.
+dev-time jsdom test harness (`npm install && npm test` in `extension/`; CI runs
+it on Node 22). jsdom is exact-pinned; commit a `package-lock.json` once git
+push access is available for fully reproducible installs. Toolbar icons are
+intentionally omitted (Chrome/Edge show the default glyph); branding lands with
+the capture MVP.
 
 ## Message protocol
 
