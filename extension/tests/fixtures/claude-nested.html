@@ -1,0 +1,10 @@
+<!doctype html>
+<!-- Synthetic fixture: claude.ai with thinking nested INSIDE assistant-message.
+     Thinking must attach to the assistant turn and be excluded from its text. -->
+<html><body>
+<div data-testid="user-message">Hi</div>
+<div data-testid="assistant-message">
+  <div data-testid="thinking-content">Internal reasoning.</div>
+  <p>Visible answer.</p>
+</div>
+</body></html>

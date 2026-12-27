@@ -1,0 +1,20 @@
+<!doctype html>
+<!-- Synthetic fixture approximating chat.z.ai (2026-12): class-pattern message
+     blocks, thinking panel inside the assistant turn, recycled virtual-list
+     sidebar (scroll behavior exercised by the fake-container unit test).
+     Replace with a real DOM snapshot in #14. -->
+<html><body>
+<div class="chat-container">
+  <div class="message-item user-message"><div class="markdown">Plan a 3-day Tokyo itinerary.</div></div>
+  <div class="message-item assistant-message">
+    <div class="thinking-panel">Balance culture, food and neighborhoods across three days.</div>
+    <div class="markdown">Day 1: Asakusa and Ueno. Day 2: Shibuya and Harajuku. Day 3: Kamakura.</div>
+  </div>
+</div>
+<aside class="sidebar">
+  <div class="conversation-list">
+    <div class="conversation-item" data-id="c1">Tokyo itinerary</div>
+    <div class="conversation-item" data-id="c2">Pricing redesign</div>
+  </div>
+</aside>
+</body></html>

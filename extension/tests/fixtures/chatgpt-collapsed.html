@@ -1,0 +1,16 @@
+<!doctype html>
+<!-- Synthetic fixture: chatgpt.com with a collapsed "Thought for" panel —
+     reasoning not in DOM; adapter must report unavailable, never click. -->
+<html><body>
+<main id="main">
+  <article data-testid="conversation-turn-1">
+    <div data-message-author-role="user"><div class="whitespace-pre-wrap">Solve 17 * 23.</div></div>
+  </article>
+  <article data-testid="conversation-turn-2">
+    <div data-message-author-role="assistant">
+      <button>Thought for 3 seconds</button>
+      <div class="markdown">17 * 23 = 391.</div>
+    </div>
+  </article>
+</main>
+</body></html>
