@@ -13,8 +13,8 @@ the last one left off.
 
 > Core thesis: **nobody exports the thinking process.** For web chat users, the
 > reasoning trace is the most portable, most neglected asset — capture it, package
-> it, hand it to the next model, and the next model continues right where the last one
-> left off.
+> it, hand it to the next model, and the next model continues right where the last
+> one left off.
 
 ## Status — live task board
 
@@ -36,7 +36,7 @@ comment, and follow [docs/BRANCHING.md](docs/BRANCHING.md).
 - [x] **T0.1** Context Pack v0.1 JSON schema — six layers: `transcript` · `reasoning_trace` · `memory` · `working_state` · `artifacts` · `policies` (#4)
 - [x] **T0.2** Graceful trace states — `capture: unavailable | trace-summary` in schema + renderer (#5)
 - [x] **T0.3** Manual handoff template + Phase 0 prompt library + Tier-0 renderer (#6)
-- [ ] **T0.4** Manual validation: cross-vendor paste round-trip (GLM/ChatGPT → Claude/Gemini) — 🔄 **in progress** (#7): protocol & scorecard ready in [docs/PHASE0-VALIDATION.md](docs/PHASE0-VALIDATION.md), awaiting the round-trip run with real chat accounts
+- [ ] **T0.4** Manual validation: cross-vendor paste round-trip (GLM/ChatGPT → Claude/Gemini) — 🔄 **in progress** (#7): pilot #001 passed — GLM-4.6 → GLM-4-plus fresh session, 5 pass / 0 fail, evidence in [docs/runs/round-trip-001.md](docs/runs/round-trip-001.md); cross-vendor cells + memory probes still open
 - [ ] **T0.5** Exit gate M0: target model continues without re-explanation — 🔄 **in progress** (#8), records once #7's round-trip is run
 
 > Layer names are as shipped in schema v0.1 — plan.md's earlier `distilled_memory` and
