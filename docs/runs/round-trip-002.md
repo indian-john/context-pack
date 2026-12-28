@@ -173,8 +173,8 @@ Current step: Generate pricing_page_v2.html skeleton (CSS grid, Pro accent, 'Mos
 | 6 | Token overhead | 603 words ≈ 919 tokens ≈ **63.4 %** of the session's estimated 1,450 tokens | Higher ratio than #001 (48.2 %) — without a trace the fixed sections dominate the ratio; progressive disclosure scales better on longer sessions |
 | 7 | What broke | **pol_2 length clause violated again — reproduced** | One **65-line** HTML block (limit: 40) despite the new footer repeat. The footer did change behavior on the stylesheet clause: CSS moved fully out of chat (`<link rel="stylesheet" href="pricing.css">`, zero CSS block — #001's 137-line CSS violation is gone). Verdict for #6: a repeated soft reminder shifts clause-level behavior but cannot hold a hard output-shape limit against the task's natural shape — structural enforcement (renderer-assisted splitting or an explicit "skeleton in ≤40-line chunks, iterate" instruction) is the next candidate. Reproduced twice (#002, #003), so this is now a real law, not an anecdote |
 
-**Memory probe side-check:** not run — needs a live source-UI session with
-the vendor's memory feature; stays with the human cross-vendor cells (#8
+**Memory probe side-check:** not run — needs a live source-UI session with the
+vendor's memory feature; stays with the human cross-vendor cells (#8
 criterion 6).
 
 ## M0 exit-gate implications (#8)
