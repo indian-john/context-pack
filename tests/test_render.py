@@ -39,6 +39,9 @@ def test_full_pack_renders_all_sections():
     assert "not available" not in out
     # acceptance ritual
     assert "restate the current step" in out
+    # policies repeated in the instructions footer (pol_2 feedback from round-trip #001)
+    assert out.count("keep code blocks under 40 lines in chat") == 2
+    assert "Policy reminder (section 4" in out
 
 
 def test_full_pack_respects_max_events():
@@ -62,6 +65,8 @@ def test_distillate_only_pack_renders_graceful_notes():
     assert "reasoning trace: not available" in out
     # never invents reasoning
     assert "Thinking before reply" not in out
+    # single tone policy still repeated in the footer
+    assert out.count("Concise itinerary suggestions with transit times.") == 2
 
 
 def test_no_reasoning_flag_omits_trace():

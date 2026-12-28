@@ -4,6 +4,9 @@
 Tier 0 of the delivery tiers (whitepaper §5.6): zero permissions, works in every
 assistant's input box. The renderer practices progressive disclosure — working state
 and decisions first, transcript last, reasoning only when the pack carries it.
+Policy rules are repeated in the instructions footer: round-trip #001 showed that
+output-shape limits (e.g. code-block length) get crowded out by the task's natural
+output shape when stated only once, far from generation time.
 
 Usage:
     python templates/render_handoff.py examples/glm-pricing-session/pack.json
@@ -178,6 +181,12 @@ def render(pack: dict, events, max_events: int, include_reasoning: bool) -> str:
     out.append("  before relying on them.")
     out.append("- First, restate the current step and the next action in one")
     out.append("  sentence, then continue.")
+    pol_footer = sections.get("policies", {})
+    if pol_footer.get("included") and pol_footer.get("rules"):
+        out.append("- Policy reminder (section 4, repeated; comply exactly,")
+        out.append("  including output-shape limits):")
+        for rule in pol_footer["rules"]:
+            out.append(f"  - {rule['kind']}: {rule['text']}")
     out.append(FOOTER)
     return "\n".join(out)
 
