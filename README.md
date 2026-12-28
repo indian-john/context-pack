@@ -36,8 +36,8 @@ comment, and follow [docs/BRANCHING.md](docs/BRANCHING.md).
 - [x] **T0.1** Context Pack v0.1 JSON schema — six layers: `transcript` · `reasoning_trace` · `memory` · `working_state` · `artifacts` · `policies` (#4)
 - [x] **T0.2** Graceful trace states — `capture: unavailable | trace-summary` in schema + renderer (#5)
 - [x] **T0.3** Manual handoff template + Phase 0 prompt library + Tier-0 renderer (#6)
-- [ ] **T0.4** Manual validation: cross-vendor paste round-trip (GLM/ChatGPT → Claude/Gemini) — 🔄 **in progress** (#7): pilot #001 passed — GLM-4.6 → GLM-4-plus fresh session, 5 pass / 0 fail, evidence in [docs/runs/round-trip-001.md](docs/runs/round-trip-001.md); cross-vendor cells + memory probes still open
-- [ ] **T0.5** Exit gate M0: target model continues without re-explanation — 🔄 **in progress** (#8), records once #7's round-trip is run
+- [ ] **T0.4** Manual validation: cross-vendor paste round-trip (GLM/ChatGPT → Claude/Gemini) — 🔄 **in progress** (#7): runs #001 (raw trace) + #002 (trace-less) + #003 (trace-summary) all passed — 3× GLM-4-plus fresh-session continuations, criteria 1–5 green, zero re-litigation, zero hallucination; evidence in [docs/runs/round-trip-001.md](docs/runs/round-trip-001.md) · [002](docs/runs/round-trip-002.md) · [003](docs/runs/round-trip-003.md); cross-vendor cells + memory probes still need a human (~5 min each, paste kits in the run docs)
+- [ ] **T0.5** Exit gate M0: target model continues without re-explanation — 🔄 **in progress** (#8): criteria 1–4+5 all have passing evidence (runs #001–#003); remaining for freeze: criterion 6 memory probes (ChatGPT/Claude/Gemini) + one true cross-vendor run — both human-only, checklists in [docs/PHASE0-VALIDATION.md](docs/PHASE0-VALIDATION.md)
 
 > Layer names are as shipped in schema v0.1 — plan.md's earlier `distilled_memory` and
 > `artifact_index` shipped as `memory` and `artifacts`.
@@ -116,7 +116,7 @@ docs/        Architecture overview · branching convention · Phase 0 validation
 pip install -r requirements.txt
 
 # Validate the example packs against the v0.1 schema (schema + section hashes)
-python scripts/validate_pack.py examples/glm-pricing-session/pack.json examples/minimal-handoff/pack.json
+python scripts/validate_pack.py examples/*/pack.json
 
 # Compile an example pack into a paste-ready Tier-0 handoff block
 python templates/render_handoff.py examples/glm-pricing-session/pack.json

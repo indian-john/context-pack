@@ -1,0 +1,172 @@
+{
+  "$schema": "https://contextpack.dev/schema/v0.1.json",
+  "history": {
+    "derived_from": [
+      "pk_9f2c8e41"
+    ],
+    "lineage": "branch"
+  },
+  "owner": {
+    "id": "user_01"
+  },
+  "pack_id": "pk_3c8d55e2",
+  "pack_version": "1.0",
+  "redaction": {
+    "level": "standard",
+    "removed": [
+      "email",
+      "api_key"
+    ]
+  },
+  "sections": {
+    "artifacts": {
+      "entries": [
+        {
+          "content_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+          "kind": "file",
+          "path": "pricing_page_v2.html",
+          "role": "produced"
+        },
+        {
+          "kind": "file",
+          "path": "docs/q3-pricing-notes.md",
+          "role": "consulted"
+        }
+      ],
+      "included": true,
+      "media": "pack.json",
+      "sha256": "5c8ea7598a845596f17383bf770620a946e35618f208f28fc441247cee0459cf"
+    },
+    "memory": {
+      "included": true,
+      "media": "pack.json",
+      "records": [
+        {
+          "confidence": 0.95,
+          "evidence": [
+            "events.ndjson#e2",
+            "events.ndjson#e3"
+          ],
+          "id": "m_1",
+          "kind": "decision",
+          "text": "Pricing page uses a three-column desktop layout with the middle (Pro) tier highlighted"
+        },
+        {
+          "confidence": 0.93,
+          "evidence": [
+            "events.ndjson#e5",
+            "events.ndjson#e6"
+          ],
+          "id": "m_2",
+          "kind": "decision",
+          "text": "Below 480px the tiers stack vertically into cards with one CTA per card"
+        },
+        {
+          "confidence": 0.9,
+          "evidence": [
+            "events.ndjson#e1"
+          ],
+          "id": "m_3",
+          "kind": "fact",
+          "text": "Acme Cloud pricing has three tiers: Starter $9/mo, Pro $29/mo, Enterprise custom"
+        },
+        {
+          "confidence": 0.85,
+          "evidence": [
+            "events.ndjson#e4"
+          ],
+          "id": "m_4",
+          "kind": "preference",
+          "text": "Prefers mobile-first responsive layouts"
+        },
+        {
+          "confidence": 0.8,
+          "evidence": [
+            "events.ndjson#e1"
+          ],
+          "id": "m_5",
+          "kind": "constraint",
+          "text": "Q3 page must ship before the July campaign kickoff"
+        }
+      ],
+      "sha256": "d0ae60c5a4ae092d292e216b3de03361c3d0336d781b80a0edcde476ac9af13d"
+    },
+    "policies": {
+      "included": true,
+      "media": "pack.json",
+      "rules": [
+        {
+          "id": "pol_1",
+          "kind": "tone",
+          "text": "Direct and concrete; no marketing fluff in plans or reviews."
+        },
+        {
+          "id": "pol_2",
+          "kind": "formatting",
+          "text": "HTML with semantic tags; CSS in a separate stylesheet; keep code blocks under 40 lines in chat."
+        },
+        {
+          "id": "pol_3",
+          "kind": "safety",
+          "text": "No production credentials in examples or pasted code."
+        }
+      ],
+      "sha256": "47f5f54810c93e426f81396bdba747bdd5625e7d7be7d0e28d03285066a115e2"
+    },
+    "reasoning_trace": {
+      "capture": "trace-summary",
+      "form": "summary",
+      "included": true,
+      "media": "events.ndjson",
+      "sha256": "4c211a1721aae65cac87e029ea1b542aff8bc2a5049a0e9161ee37be54eb5090",
+      "tokens_est": 221
+    },
+    "transcript": {
+      "events": 6,
+      "included": true,
+      "media": "events.ndjson",
+      "sha256": "ed7e04b09e00dd649442f4e5146390fdd08981d2aa0062316472458958c5a433",
+      "tokens_est": 1450
+    },
+    "working_state": {
+      "current_step": "pricing_page_v2.html skeleton — awaiting user go",
+      "included": true,
+      "media": "pack.json",
+      "open_questions": [
+        "Should the annual/monthly toggle default to annual?",
+        "CTA color on the highlighted tier: keep brand blue or use a contrast accent?"
+      ],
+      "sha256": "850e38fa81fc2351baae0fb41afedffdc94cb7260de38ee730ceff5d803f417b",
+      "tasks": [
+        {
+          "id": "t_1",
+          "next_action": "Produce the HTML skeleton agreed in this session",
+          "status": "in_progress",
+          "title": "Generate pricing_page_v2.html skeleton (CSS grid, Pro accent, 'Most popular' badge)"
+        },
+        {
+          "id": "t_2",
+          "next_action": "Implement after the skeleton lands",
+          "status": "open",
+          "title": "Wire annual/monthly toggle with price-swap JS"
+        },
+        {
+          "id": "t_3",
+          "next_action": "Decide brand blue vs contrast accent first",
+          "status": "open",
+          "title": "A/B test CTA color on the highlighted tier"
+        }
+      ]
+    }
+  },
+  "session": {
+    "ended_at": "2026-12-20T11:02:00Z",
+    "exporter": "manual-copy/0.1",
+    "id": "sess_8f3a",
+    "model": "glm-4.6",
+    "started_at": "2026-12-20T09:14:00Z"
+  },
+  "share": {
+    "scope": "none"
+  }
+}

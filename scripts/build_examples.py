@@ -236,6 +236,179 @@ def build_minimal_pack() -> dict:
 
 
 # ---------------------------------------------------------------------------
+# Example 1b: trace-less variant — the same session content exported from a UI
+# that does not surface the assistant's thinking (simulated chatgpt.com
+# source). Round-trip #002 input (docs/runs/round-trip-002.md).
+# ---------------------------------------------------------------------------
+
+# A UI without thinking panels exports no e2/e5; per-event model follows the
+# simulated source.
+TRACELESS_TRANSCRIPT = [
+    {**e, "model": "gpt-4o"} if e["type"] == "assistant_message" else dict(e)
+    for e in GLM_TRANSCRIPT if e["type"] != "thinking"
+]
+
+# Evidence cites message events only — thinking events never existed here.
+TRACELESS_MEMORY_CONTENT = {
+    "records": [
+        {"id": "m_1", "kind": "decision",
+         "text": "Pricing page uses a three-column desktop layout with the middle (Pro) tier highlighted",
+         "confidence": 0.95, "evidence": ["events.ndjson#e3"]},
+        {"id": "m_2", "kind": "decision",
+         "text": "Below 480px the tiers stack vertically into cards with one CTA per card",
+         "confidence": 0.93, "evidence": ["events.ndjson#e6"]},
+        {"id": "m_3", "kind": "fact",
+         "text": "Acme Cloud pricing has three tiers: Starter $9/mo, Pro $29/mo, Enterprise custom",
+         "confidence": 0.9, "evidence": ["events.ndjson#e1"]},
+        {"id": "m_4", "kind": "preference",
+         "text": "Prefers mobile-first responsive layouts",
+         "confidence": 0.85, "evidence": ["events.ndjson#e4"]},
+        {"id": "m_5", "kind": "constraint",
+         "text": "Q3 page must ship before the July campaign kickoff",
+         "confidence": 0.8, "evidence": ["events.ndjson#e1"]},
+    ]
+}
+
+
+def build_traceless_pack() -> dict:
+    """The graceful `capture: unavailable` cell: full working state, zero
+    reasoning. The target must resume from sections 1-5 alone and treat the
+    absent trace as absent — never hallucinate reasoning (M0 criterion 4)."""
+    return {
+        "$schema": "https://contextpack.dev/schema/v0.1.json",
+        "pack_version": "1.0",
+        "pack_id": "pk_7b1e92a4",
+        "session": {
+            "id": "sess_44c2d9",
+            "model": "gpt-4o",
+            "exporter": "manual-copy/0.1",
+            "started_at": "2026-12-20T09:14:00Z",
+            "ended_at": "2026-12-20T11:02:00Z",
+        },
+        "owner": {"id": "user_01"},
+        "share": {"scope": "none"},
+        "redaction": {"level": "standard", "removed": ["email", "api_key"]},
+        "sections": {
+            "transcript": {
+                "included": True,
+                "media": "events.ndjson",
+                "events": len(TRACELESS_TRANSCRIPT),
+                "sha256": events_hash(TRACELESS_TRANSCRIPT),
+                "tokens_est": 1450,
+            },
+            "reasoning_trace": {
+                "included": False,
+                "capture": "unavailable",
+                "notes": "chatgpt.com did not expose the assistant's thinking "
+                         "in the UI and no trace summary was produced at "
+                         "session end.",
+            },
+            "memory": inline_section(TRACELESS_MEMORY_CONTENT),
+            "working_state": inline_section(GLM_WORKING_STATE_CONTENT),
+            "artifacts": inline_section(GLM_ARTIFACTS_CONTENT),
+            "policies": inline_section(GLM_POLICIES_CONTENT),
+        },
+        "history": {"derived_from": ["pk_9f2c8e41"], "lineage": "branch"},
+    }
+
+
+# ---------------------------------------------------------------------------
+# Example 1c: trace-summary variant — the same GLM session, re-exported with
+# the model's retrospective reconstruction instead of raw panels (whitepaper
+# §3.1). Round-trip #003 input (docs/runs/round-trip-003.md).
+# ---------------------------------------------------------------------------
+
+# Verbatim output of running templates/prompts/trace-summary.md against the
+# session transcript at session end (glm-4-plus via API, 221 completion
+# tokens — provenance in docs/runs/round-trip-003.md). Split across the two
+# decision points: points 1-2 precede the layout reply (e3), points 3-5 the
+# mobile reply (e6). `at` records when the reconstruction was written, not
+# when the thinking happened — summaries are retrospective by definition.
+SUMMARY_BEFORE_E3 = (
+    "1. Started with a classic three-column SaaS pricing layout "
+    "(Starter/Pro/Enterprise), anchored on the middle tier as the \"Pro\" "
+    "option, with card treatments for mobile responsiveness. 2. Considered "
+    "a zigzag or staggered layout for visual interest but discarded it—too "
+    "complex for mobile stacking and less intuitive for quick comparisons."
+)
+SUMMARY_BEFORE_E6 = (
+    "3. Hit a dead end when initially assuming the annual/monthly toggle "
+    "could be a one-time page element; realized it needed to be sticky on "
+    "mobile after user feedback, as scrolling would otherwise break the "
+    "toggle\u2019s usability. 4. Self-corrected on mobile breakpoint: initially "
+    "suggested 768px but shifted to 480px after user emphasized strict "
+    "mobile-first design, ensuring thumb-friendly CTAs even on small "
+    "screens. 5. Key decisions: (a) Three-column grid for desktop clarity, "
+    "(b) Pro tier highlight with badge to guide conversions, (c) vertical "
+    "stack with sticky toggle for mobile, (d) one CTA per card to avoid "
+    "overcrowding. Prioritized scannability and mobile accessibility over "
+    "decorative elements."
+)
+
+TRACE_SUMMARY_TRANSCRIPT = [
+    GLM_TRANSCRIPT[0],  # e1 user
+    {"id": "e2", "type": "thinking_summary", "at": "2026-12-20T11:02:30Z",
+     "ref": "e3", "text": SUMMARY_BEFORE_E3},
+    GLM_TRANSCRIPT[2],  # e3 assistant
+    GLM_TRANSCRIPT[3],  # e4 user
+    {"id": "e5", "type": "thinking_summary", "at": "2026-12-20T11:02:31Z",
+     "ref": "e6", "text": SUMMARY_BEFORE_E6},
+    GLM_TRANSCRIPT[5],  # e6 assistant
+    GLM_TRANSCRIPT[6],  # e7 user
+    GLM_TRANSCRIPT[7],  # e8 assistant
+]
+TRACE_SUMMARY_MESSAGES = [
+    e for e in TRACE_SUMMARY_TRANSCRIPT if e["type"] != "thinking_summary"
+]
+TRACE_SUMMARY_REASONING = [
+    e for e in TRACE_SUMMARY_TRANSCRIPT if e["type"] == "thinking_summary"
+]
+
+
+def build_trace_summary_pack() -> dict:
+    """The `capture: trace-summary` cell: the §3.1 substitute — a self-edited
+    retrospective reconstruction in place of raw thinking. Evidence pointers
+    stay valid: e2/e5 are summary events at the same positions."""
+    return {
+        "$schema": "https://contextpack.dev/schema/v0.1.json",
+        "pack_version": "1.0",
+        "pack_id": "pk_3c8d55e2",
+        "session": {
+            "id": "sess_8f3a",
+            "model": "glm-4.6",
+            "exporter": "manual-copy/0.1",
+            "started_at": "2026-12-20T09:14:00Z",
+            "ended_at": "2026-12-20T11:02:00Z",
+        },
+        "owner": {"id": "user_01"},
+        "share": {"scope": "none"},
+        "redaction": {"level": "standard", "removed": ["email", "api_key"]},
+        "sections": {
+            "transcript": {
+                "included": True,
+                "media": "events.ndjson",
+                "events": len(TRACE_SUMMARY_MESSAGES),
+                "sha256": events_hash(TRACE_SUMMARY_MESSAGES),
+                "tokens_est": 1450,
+            },
+            "reasoning_trace": {
+                "included": True,
+                "form": "summary",
+                "media": "events.ndjson",
+                "capture": "trace-summary",
+                "sha256": events_hash(TRACE_SUMMARY_REASONING),
+                "tokens_est": 221,
+            },
+            "memory": inline_section(GLM_MEMORY_CONTENT),
+            "working_state": inline_section(GLM_WORKING_STATE_CONTENT),
+            "artifacts": inline_section(GLM_ARTIFACTS_CONTENT),
+            "policies": inline_section(GLM_POLICIES_CONTENT),
+        },
+        "history": {"derived_from": ["pk_9f2c8e41"], "lineage": "branch"},
+    }
+
+
+# ---------------------------------------------------------------------------
 
 def write_pack(pack_dir: Path, pack: dict) -> None:
     pack_dir.mkdir(parents=True, exist_ok=True)
@@ -254,6 +427,14 @@ def main(argv=None) -> int:
     glm_dir = args.out / "glm-pricing-session"
     write_pack(glm_dir, build_glm_pack())
     write_ndjson(glm_dir / "events.ndjson", GLM_TRANSCRIPT)  # all events, in order
+
+    traceless_dir = args.out / "glm-pricing-traceless"
+    write_pack(traceless_dir, build_traceless_pack())
+    write_ndjson(traceless_dir / "events.ndjson", TRACELESS_TRANSCRIPT)
+
+    ts_dir = args.out / "glm-pricing-trace-summary"
+    write_pack(ts_dir, build_trace_summary_pack())
+    write_ndjson(ts_dir / "events.ndjson", TRACE_SUMMARY_TRANSCRIPT)
 
     write_pack(args.out / "minimal-handoff", build_minimal_pack())
 

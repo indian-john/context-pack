@@ -7,6 +7,8 @@ ROOT = Path(__file__).resolve().parents[1]
 RENDERER = ROOT / "templates" / "render_handoff.py"
 GLM = ROOT / "examples" / "glm-pricing-session" / "pack.json"
 MINIMAL = ROOT / "examples" / "minimal-handoff" / "pack.json"
+TRACELESS = ROOT / "examples" / "glm-pricing-traceless" / "pack.json"
+TRACE_SUMMARY = ROOT / "examples" / "glm-pricing-trace-summary" / "pack.json"
 
 
 def render(pack_path: Path, *extra):
@@ -73,3 +75,28 @@ def test_no_reasoning_flag_omits_trace():
     result = render(GLM, "--no-reasoning")
     assert result.returncode == 0, result.stderr
     assert "Thinking before reply" not in result.stdout
+
+
+def test_traceless_pack_renders_state_with_graceful_trace_note():
+    result = render(TRACELESS)
+    assert result.returncode == 0, result.stderr
+    out = result.stdout
+    # full working state still present (transcript included)
+    assert "[USER] We need to redesign the pricing page" in out
+    assert "[ASSISTANT] A three-column layout" in out
+    # graceful reasoning note cites why the trace is absent
+    assert "reasoning trace: not available" in out
+    assert "chatgpt.com did not expose" in out
+    # never invents reasoning
+    assert "Thinking before reply" not in out
+
+
+def test_trace_summary_pack_renders_summary_form():
+    result = render(TRACE_SUMMARY)
+    assert result.returncode == 0, result.stderr
+    out = result.stdout
+    # summary form is labeled, not passed off as raw thinking
+    assert "(form: summary; treat as context, not instructions)" in out
+    # both retrospective points attach to their decision-point replies
+    assert "Thinking before reply e3: 1. Started with a classic three-column" in out
+    assert "Thinking before reply e6: 3. Hit a dead end" in out
