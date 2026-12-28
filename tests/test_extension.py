@@ -49,7 +49,11 @@ DOM_MUTATION_TOKENS = (
 
 
 def extension_files(*suffixes):
-    return sorted(p for p in EXT.rglob("*") if p.suffix in suffixes)
+    return sorted(
+        p
+        for p in EXT.rglob("*")
+        if p.suffix in suffixes and "node_modules" not in p.parts
+    )
 
 
 def test_manifest_version_and_identity():
@@ -98,9 +102,27 @@ def test_site_table_matches_manifest():
     assert hosts == expected
 
 
-def test_adapter_registry_ready_but_empty():
-    adapters_js = (EXT / "src/content/adapters.js").read_text(encoding="utf-8")
-    assert "globalThis.CP_ADAPTERS = Object.freeze({})" in adapters_js
+ADAPTER_SITES = ("chatgpt", "claude", "gemini", "glm")
+
+
+def test_registry_registers_four_versioned_adapters():
+    for site in ADAPTER_SITES:
+        text = (EXT / f"src/content/adapters/{site}.js").read_text(encoding="utf-8")
+        assert f'siteId: "{site}"' in text, f"{site}: siteId must match registry key"
+        assert re.search(r'version: "\d+\.\d+\.\d+"', text), f"{site}: semver version pin required"
+        assert re.search(r'selectors_pinned: "\d{4}-\d{2}-\d{2}"', text), f"{site}: selector pin date required"
+    registry = (EXT / "src/content/adapters.js").read_text(encoding="utf-8")
+    assert "CP_ADAPTER_DEFS" in registry
+    assert "Object.freeze" in registry
+
+
+def test_content_script_order_matches_test_loader():
+    js = MANIFEST["content_scripts"][0]["js"]
+    helpers = (EXT / "tests/helpers.mjs").read_text(encoding="utf-8")
+    loader = re.findall(r'"((?:common|content)/[a-z/.-]+\.js)"', helpers)
+    assert js == [f"src/{rel}" for rel in loader], "manifest js order must match the Node test loader"
+    assert js[0] == "src/common/sites.js"
+    assert js.index("src/content/adapters.js") < js.index("src/content/bridge.js")
 
 
 def test_zero_network_anywhere_in_extension_code():
