@@ -27,7 +27,9 @@ def run_validator(*paths):
 
 
 def test_examples_pass():
-    result = run_validator(GLM, MINIMAL)
+    packs = sorted(EXAMPLES.glob("*/pack.json"))
+    assert len(packs) >= 2  # every generated example must stay valid
+    result = run_validator(*packs)
     assert result.returncode == 0, result.stdout + result.stderr
     assert "FAIL" not in result.stdout
 
