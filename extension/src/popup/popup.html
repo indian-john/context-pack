@@ -13,15 +13,16 @@
   </header>
   <main>
     <div class="status" id="status">Checking this tab…</div>
+    <div class="status" id="detail" style="margin-top: 8px" hidden></div>
     <div class="actions">
       <button id="export-session" disabled
-              title="Enabled when site adapters land (#11, T1.2)">Export session</button>
+              title="Enabled when capture + signed export land (#12, #13)">Export session</button>
       <button id="inject-handoff" disabled
               title="Enabled with the paste-pack import flow (#15, Phase 2)">Inject handoff</button>
     </div>
     <p class="note">
-      Skeleton (T1.1): read-only, zero network. Capture adapters land in #11;
-      buttons stay disabled until then.
+      Read-only, zero network. Adapters preview extraction above; export stays
+      disabled until capture (#12) and signed .pack output (#13) land.
       <a href="#" id="open-options">Options</a>
     </p>
   </main>

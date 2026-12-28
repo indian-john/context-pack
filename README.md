@@ -45,7 +45,7 @@ comment, and follow [docs/BRANCHING.md](docs/BRANCHING.md).
 ### Phase 1 — Capture: Browser Extension (Months 1–3) · epic #2
 
 - [ ] **T1.1** Chrome/Edge extension skeleton (Manifest V3, read-only, loads on all 4 sites) — 🔄 **in progress** (#10): MV3 skeleton in [extension/](extension/README.md) — zero-network read-only posture, popup/options stubs, adapter registry ready for #11
-- [ ] **T1.2** Per-site adapters, versioned against UI churn: GLM chat, ChatGPT, Gemini, Claude (#11)
+- [ ] **T1.2** Per-site adapters, versioned against UI churn: GLM chat, ChatGPT, Gemini, Claude — 🔄 **in progress** (#11): 4 versioned adapters + normalized event stream, GLM virtual-list enumeration, exporter version pins; live-UI verification checklist in [extension/README.md](extension/README.md)
 - [ ] **T1.3** Capture the user's own messages + visible thinking/reasoning blocks (#12)
 - [ ] **T1.4** Emit signed `.pack` (JSON) + human-readable Markdown fallback (#13)
 - [ ] **T1.5** Adapter regression suite against DOM changes (#14)
@@ -104,7 +104,7 @@ schema/      Context Pack v0.1 JSON Schema + field docs
 examples/    Generated example packs (validator-checked by CI)
 scripts/     cp_common (canonical JSON + hashing) · build_examples · validate_pack
 templates/   Manual handoff template · Phase 0 prompt library · Tier-0 renderer
-extension/   Chrome/Edge MV3 skeleton — read-only, zero network, loads on all 4 sites
+extension/   Chrome/Edge MV3 extension — read-only adapters for all 4 sites, zero network
 tests/       pytest suite (validator + renderer + extension posture)
 docs/        Architecture overview · branching convention · Phase 0 validation protocol
 .github/     CI workflow
@@ -128,13 +128,13 @@ python scripts/build_examples.py
 pytest tests/ -q
 ```
 
-### Load the extension skeleton (T1.1)
+### Load the extension (T1.1/T1.2)
 
 No build step: in Chrome (`chrome://extensions`) or Edge (`edge://extensions`),
 enable **Developer mode** → **Load unpacked** → select `extension/`. The popup
-detects the four target sites; capture buttons stay disabled until adapters
-(#11) land. Permission posture and smoke checklist:
-[extension/README.md](extension/README.md).
+detects the four target sites and previews adapter extraction; export buttons
+stay disabled until capture (#12) and signed export (#13) land. Permission
+posture and verification checklists: [extension/README.md](extension/README.md).
 
 ## Workflow
 
