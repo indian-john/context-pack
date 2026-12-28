@@ -35,3 +35,24 @@ jobs:
         run: |
           python scripts/build_examples.py --out /tmp/examples-check
           diff -r examples /tmp/examples-check
+
+  extension:
+    name: Extension adapter tests (Node)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: extension
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Install dev dependencies (jsdom, test-only; exact-pinned)
+        run: npm install --no-audit --no-fund
+
+      - name: Run adapter / normalizer / posture tests
+        run: node --test tests/*.test.mjs
