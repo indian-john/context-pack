@@ -44,7 +44,7 @@ comment, and follow [docs/BRANCHING.md](docs/BRANCHING.md).
 
 ### Phase 1 — Capture: Browser Extension (Months 1–3) · epic #2
 
-- [ ] **T1.1** Chrome/Edge extension skeleton (Manifest V3, read-only, loads on all 4 sites) — 🔄 **next up** (#10)
+- [ ] **T1.1** Chrome/Edge extension skeleton (Manifest V3, read-only, loads on all 4 sites) — 🔄 **in progress** (#10): MV3 skeleton in [extension/](extension/README.md) — zero-network read-only posture, popup/options stubs, adapter registry ready for #11
 - [ ] **T1.2** Per-site adapters, versioned against UI churn: GLM chat, ChatGPT, Gemini, Claude (#11)
 - [ ] **T1.3** Capture the user's own messages + visible thinking/reasoning blocks (#12)
 - [ ] **T1.4** Emit signed `.pack` (JSON) + human-readable Markdown fallback (#13)
@@ -104,7 +104,8 @@ schema/      Context Pack v0.1 JSON Schema + field docs
 examples/    Generated example packs (validator-checked by CI)
 scripts/     cp_common (canonical JSON + hashing) · build_examples · validate_pack
 templates/   Manual handoff template · Phase 0 prompt library · Tier-0 renderer
-tests/       pytest suite (validator + renderer behavior)
+extension/   Chrome/Edge MV3 skeleton — read-only, zero network, loads on all 4 sites
+tests/       pytest suite (validator + renderer + extension posture)
 docs/        Architecture overview · branching convention · Phase 0 validation protocol
 .github/     CI workflow
 ```
@@ -126,6 +127,14 @@ python scripts/build_examples.py
 # Run the test suite
 pytest tests/ -q
 ```
+
+### Load the extension skeleton (T1.1)
+
+No build step: in Chrome (`chrome://extensions`) or Edge (`edge://extensions`),
+enable **Developer mode** → **Load unpacked** → select `extension/`. The popup
+detects the four target sites; capture buttons stay disabled until adapters
+(#11) land. Permission posture and smoke checklist:
+[extension/README.md](extension/README.md).
 
 ## Workflow
 

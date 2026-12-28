@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "Context Pack",
+  "version": "0.1.0",
+  "description": "Portable session context for web chat assistants. Read-only skeleton: loads on GLM chat, ChatGPT, Gemini and Claude.",
+  "permissions": ["storage"],
+  "background": {
+    "service_worker": "src/background/service-worker.js",
+    "type": "module"
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://chat.z.ai/*",
+        "https://chatgpt.com/*",
+        "https://gemini.google.com/*",
+        "https://claude.ai/*"
+      ],
+      "js": [
+        "src/common/sites.js",
+        "src/content/adapters.js",
+        "src/content/bridge.js"
+      ],
+      "run_at": "document_idle",
+      "all_frames": false
+    }
+  ],
+  "action": {
+    "default_title": "Context Pack",
+    "default_popup": "src/popup/popup.html"
+  },
+  "options_page": "src/options/options.html",
+  "content_security_policy": {
+    "extension_pages": "script-src 'self'; object-src 'self'"
+  }
+}
